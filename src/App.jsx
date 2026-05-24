@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Link, useNavigate, Outlet, Navigate } from 'react-router-dom';
 
 // --- Firebase Integration ---
@@ -12,129 +12,208 @@ import {
     signOut
 } from "firebase/auth";
 
-// Your web app's Firebase configuration
 const firebaseConfig = {
     apiKey: "AIzaSyAJkb-NbtfuWMGnNljF85Z9UenDcfNhgRo",
     authDomain: "hackathon-82381.firebaseapp.com",
     projectId: "hackathon-82381",
-    storageBucket: "hackathon-82381.appspot.com", // Corrected storage bucket domain
+    storageBucket: "hackathon-82381.appspot.com", 
     messagingSenderId: "894106093680",
     appId: "1:894106093680:web:22b4ad8f453699c34c0cb5"
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
-
 // --- Recharts (Charting Library) Setup ---
 const Recharts = window.Recharts;
-const { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } = Recharts || {};
-
-// --- Polyfill for useAnimationFrame ---
-const useAnimationFrame = (callback) => {
-    const callbackRef = useRef(callback);
-    useEffect(() => {
-        callbackRef.current = callback;
-    }, [callback]);
-
-    useEffect(() => {
-        let frameId;
-        const loop = (time) => {
-            frameId = requestAnimationFrame(loop);
-            callbackRef.current(time);
-        };
-        frameId = requestAnimationFrame(loop);
-        return () => cancelAnimationFrame(frameId);
-    }, []);
-};
+const { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } = Recharts || {};
 
 // --- MOCK DATA ---
-const initialTargets = [ { id: 1, name: 'DSA', goal: 60, progress: 45 }, { id: 2, name: 'Backend Dev', goal: 120, progress: 90 }, { id: 3, name: 'Project Work', goal: 90, progress: 30 }, ];
-const initialTodos = [ { id: 1, text: 'Finish chapter 4 of DSA book', completed: true }, { id: 2, text: 'Build API endpoint for user profiles', completed: false }, { id: 3, text: 'Deploy the staging server', completed: false }, ];
-const analyticsData = [ { name: 'Mon', study: 240, break: 60 }, { name: 'Tue', study: 180, break: 45 }, { name: 'Wed', study: 300, break: 75 }, { name: 'Thu', study: 220, break: 90 }, { name: 'Fri', study: 280, break: 50 }, { name: 'Sat', study: 350, break: 100 }, { name: 'Sun', study: 120, break: 30 }, ];
+const initialTargets = [ 
+    { id: 1, name: 'DSA', goal: 60, progress: 45 }, 
+    { id: 2, name: 'Backend Dev', goal: 120, progress: 90 }, 
+    { id: 3, name: 'Project Work', goal: 90, progress: 30 }
+];
+const initialTodos = [ 
+    { id: 1, text: 'Finish chapter 4 of DSA book', completed: true }, 
+    { id: 2, text: 'Build API endpoint for user profiles', completed: false }, 
+    { id: 3, text: 'Deploy the staging server', completed: false }
+];
+const analyticsData = [ 
+    { name: 'Mon', study: 240, break: 60 }, { name: 'Tue', study: 180, break: 45 }, 
+    { name: 'Wed', study: 300, break: 75 }, { name: 'Thu', study: 220, break: 90 }, 
+    { name: 'Fri', study: 280, break: 50 }, { name: 'Sat', study: 350, break: 100 }, 
+    { name: 'Sun', study: 120, break: 30 }
+];
 
-// --- STYLES ---
+// --- MATURE STYLES ---
 const GlobalStyles = () => (
     <style>{`
-        /* ... (styles remain the same) ... */
-        :root { --hue-1-transparent: rgba(66, 153, 225, 0.4); --hue-2-transparent: rgba(72, 187, 120, 0.4); --hue-3-transparent: rgba(245, 101, 101, 0.4); --hue-4-transparent: rgba(237, 137, 54, 0.4); --hue-5-transparent: rgba(213, 63, 140, 0.4); --hue-6-transparent: rgba(159, 122, 234, 0.4); }
-        body { margin: 0; font-family: sans-serif; background-color: #0D1117; color: #f7fafc; }
-        .background-cube-wrapper { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; display: flex; align-items: center; justify-content: center; z-index: 0; opacity: 0.2; overflow: hidden; }
-        .app-container { position: relative; z-index: 1; min-height: 100vh; padding: 1.5rem; }
-        .app-header { max-width: 80rem; margin: 0 auto 2rem auto; display: flex; justify-content: space-between; align-items: center; }
-        .header-title-container { flex-grow: 1; }
-        .header-title { font-size: 2.25rem; font-weight: bold; display: flex; align-items: center; }
-        .header-emoji { color: #63b3ed; margin-right: 0.75rem; }
-        .header-subtitle { color: #a0aec0; }
-        .main-grid { max-width: 80rem; margin: 0 auto; display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+        :root { 
+            --bg-base: #0a0a0a;
+            --bg-card: #121214;
+            --bg-hover: #1e1e20;
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --border-focus: rgba(255, 255, 255, 0.2);
+            --text-primary: #ededed;
+            --text-secondary: #888888;
+            --accent: #ededed;
+            --accent-muted: #27272a;
+            --success: #10b981;
+            --danger: #ef4444;
+            --radius-md: 8px;
+            --radius-sm: 6px;
+        }
+
+        body { 
+            margin: 0; 
+            font-family: 'Inter', -apple-system, sans-serif; 
+            background-color: var(--bg-base); 
+            color: var(--text-primary); 
+            letter-spacing: -0.01em;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Subtle premium background glow */
+        .ambient-background { 
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; 
+            background: radial-gradient(circle at 50% 0%, rgba(29, 30, 36, 1) 0%, rgba(10, 10, 10, 1) 60%);
+            z-index: 0; pointer-events: none;
+        }
+
+        .app-container { position: relative; z-index: 1; min-height: 100vh; padding: 2rem 1.5rem; }
+        .app-header { max-width: 72rem; margin: 0 auto 3rem auto; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); padding-bottom: 1.5rem; }
+        
+        .header-title { font-size: 1.25rem; font-weight: 600; display: flex; align-items: center; margin: 0; letter-spacing: -0.03em;}
+        .header-emoji { margin-right: 0.5rem; font-size: 1.1rem; filter: grayscale(0.2); }
+        
+        .main-grid { max-width: 72rem; margin: 0 auto; display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
         .column-left, .column-right { display: flex; flex-direction: column; gap: 1.5rem; }
-        .user-menu { position: relative; }
-        .user-icon { background-color: #4a5568; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        .user-dropdown { position: absolute; top: 50px; right: 0; background-color: #2d3748; border-radius: 0.5rem; border: 1px solid rgba(255, 255, 255, 0.1); overflow: hidden; z-index: 10; }
-        .user-dropdown button { background: none; border: none; color: white; padding: 0.75rem 1.5rem; width: 100%; text-align: left; cursor: pointer; }
-        .user-dropdown button:hover { background-color: #4a5568; }
-        .auth-page { max-width: 400px; margin: 4rem auto; }
-        .auth-form { display: flex; flex-direction: column; gap: 1rem; }
-        .auth-form input { background-color: #4a5568; color: white; padding: 0.75rem; border-radius: 0.375rem; border: 1px solid transparent; }
-        .auth-form input:focus { outline: none; border-color: #4299e1; }
-        .auth-form button { background-color: #4299e1; color: white; padding: 0.75rem; border-radius: 0.375rem; border: none; font-weight: bold; cursor: pointer; }
-        .auth-switch { color: #a0aec0; text-align: center; margin-top: 1rem; }
-        .auth-switch a { color: #63b3ed; cursor: pointer; text-decoration: underline; }
-        .card { background-color: rgba(30, 41, 59, 0.4); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 0.75rem; padding: 1.5rem; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
-        .title { font-size: 1.5rem; font-weight: bold; color: white; margin-top: 0; margin-bottom: 1rem; }
-        .progress-bar-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem; color: white; }
-        .progress-bar-bg { width: 100%; background-color: #4a5568; border-radius: 9999px; height: 1rem; overflow: hidden; }
-        .progress-bar-fg { background-color: #4299e1; height: 100%; border-radius: 9999px; }
-        .progress-bar-bg-small { width: 100%; background-color: #4a5568; border-radius: 9999px; height: 0.625rem; overflow: hidden; }
-        .progress-bar-fg-small { background-color: #48bb78; height: 100%; border-radius: 9999px; }
-        .summary-divider { height: 1px; background-color: rgba(255, 255, 255, 0.1); margin: 1.5rem 0; }
-        .summary-break-time { display: flex; justify-content: space-between; align-items: center; }
-        .summary-break-time span { font-size: 1rem; color: #a0aec0; }
-        .summary-break-time .value { font-size: 1.25rem; font-weight: bold; color: #F56565; }
-        .custom-targets-container { display: flex; flex-direction: column; gap: 1rem; }
-        .streak-display { text-align: center; }
-        .streak-value { font-size: 3rem; font-weight: bold; color: #f6ad55; }
-        .streak-text { color: #a0aec0; }
-        .todo-form { display: flex; margin-bottom: 1rem; }
-        .todo-form input { background-color: #4a5568; color: white; border-top-left-radius: 0.375rem; border-bottom-left-radius: 0.375rem; padding: 0.5rem; flex-grow: 1; border: none; }
-        .todo-form input:focus { outline: 2px solid #4299e1; }
-        .todo-form button { background-color: #4299e1; color: white; padding: 0.5rem 1rem; border-top-right-radius: 0.375rem; border-bottom-right-radius: 0.375rem; border: none; cursor: pointer; }
-        .todo-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-        .todo-list-item { display: flex; align-items: center; background-color: #4a5568; padding: 0.5rem; border-radius: 0.375rem; }
-        .todo-text-container { flex-grow: 1; cursor: pointer; }
-        .todo-list input[type="checkbox"] { margin-right: 0.5rem; width: 1rem; height: 1rem; }
-        .todo-list .completed { text-decoration: line-through; color: #718096; }
-        .manage-targets-form { display: flex; flex-direction: column; gap: 1rem; background-color: #1a202c; padding: 1rem; border-radius: 0.375rem; margin-bottom: 1rem; }
-        .manage-targets-form input { width: 100%; background-color: #4a5568; padding: 0.5rem; border-radius: 0.375rem; color: white; border: none; box-sizing: border-box; }
-        .manage-targets-form .form-input-group { display: flex; gap: 1rem; }
-        .button-add-target { width: 100%; background-color: #48bb78; color: white; font-weight: bold; padding: 0.5rem 1rem; border-radius: 0.375rem; border: none; cursor: pointer; }
+        
+        /* Auth Styles */
+        .auth-page { max-width: 360px; margin: 6rem auto; }
+        .auth-form { display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;}
+        .auth-form input, .manage-targets-form input, .todo-form input { 
+            background-color: var(--bg-base); color: var(--text-primary); 
+            padding: 0.75rem 1rem; border-radius: var(--radius-sm); 
+            border: 1px solid var(--border-subtle); font-family: inherit; font-size: 0.9rem;
+            transition: border-color 0.2s ease;
+        }
+        .auth-form input:focus, .manage-targets-form input:focus, .todo-form input:focus { 
+            outline: none; border-color: var(--border-focus); 
+        }
+        button { font-family: inherit; transition: all 0.2s ease; }
+        .btn-primary { 
+            background-color: var(--text-primary); color: var(--bg-base); 
+            padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: none; 
+            font-weight: 500; cursor: pointer; font-size: 0.9rem;
+        }
+        .btn-primary:hover { opacity: 0.9; }
+        .auth-switch { color: var(--text-secondary); text-align: center; margin-top: 1.5rem; font-size: 0.85rem; }
+        .auth-switch a { color: var(--text-primary); text-decoration: none; font-weight: 500; }
+        
+        /* Cards */
+        .card { 
+            background-color: var(--bg-card); 
+            border-radius: var(--radius-md); 
+            padding: 1.5rem; 
+            border: 1px solid var(--border-subtle); 
+            box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.5); 
+        }
+        .title { font-size: 0.9rem; font-weight: 500; color: var(--text-secondary); margin: 0 0 1.25rem 0; text-transform: uppercase; letter-spacing: 0.05em; }
+        
+        /* Progress Bars */
+        .progress-bar-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; font-size: 0.9rem; font-weight: 500; }
+        .progress-bar-label span:last-child { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+        .progress-bar-bg, .progress-bar-bg-small { 
+            width: 100%; background-color: var(--accent-muted); 
+            border-radius: 4px; overflow: hidden; 
+        }
+        .progress-bar-bg { height: 6px; }
+        .progress-bar-bg-small { height: 4px; }
+        .progress-bar-fg, .progress-bar-fg-small { 
+            background-color: var(--accent); height: 100%; border-radius: 4px; 
+            transition: width 0.5s ease;
+        }
+        
+        .summary-divider { height: 1px; background-color: var(--border-subtle); margin: 1.5rem 0; }
+        .summary-stat { display: flex; justify-content: space-between; align-items: center; font-size: 0.95rem; }
+        .summary-stat .label { color: var(--text-secondary); }
+        .summary-stat .value { font-weight: 500; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+        .summary-stat.danger .value { color: var(--danger); }
+        
+        .custom-targets-container { display: flex; flex-direction: column; gap: 1.25rem; }
+        
+        /* Streak */
+        .streak-display { text-align: center; padding: 1rem 0; }
+        .streak-value { font-size: 2.5rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.25rem; }
+        .streak-text { color: var(--text-secondary); font-size: 0.9rem; }
+        
+        /* Todos */
+        .todo-form { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; }
+        .todo-form input { flex-grow: 1; }
+        .todo-form button { 
+            background-color: var(--accent-muted); color: var(--text-primary); 
+            padding: 0 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); cursor: pointer; 
+        }
+        .todo-form button:hover { background-color: var(--bg-hover); }
+        
+        .todo-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+        .todo-list-item { 
+            display: flex; align-items: center; padding: 0.5rem; 
+            border-radius: var(--radius-sm); border: 1px solid transparent;
+            transition: background 0.2s ease;
+        }
+        .todo-list-item:hover { background-color: rgba(255, 255, 255, 0.02); }
+        .todo-text-container { flex-grow: 1; cursor: pointer; display: flex; align-items: center; font-size: 0.9rem; }
+        .todo-list input[type="checkbox"] { 
+            margin-right: 0.75rem; width: 1.1rem; height: 1.1rem; 
+            accent-color: var(--text-primary); cursor: pointer;
+        }
+        .todo-list .completed { text-decoration: line-through; color: var(--text-secondary); }
+        
+        /* Manage Targets */
+        .manage-targets-form { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; }
+        .manage-targets-form .form-input-group { display: flex; gap: 0.75rem; }
         .targets-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-        .targets-list li { display: flex; justify-content: space-between; align-items: center; background-color: #4a5568; padding: 0.5rem; border-radius: 0.375rem; }
-        .button-delete { background: none; border: none; color: #f56565; cursor: pointer; }
-        .button-delete:hover { color: #c53030; }
-        .chart-container { height: 300px; }
-        .chart-placeholder { background-color: rgba(74, 85, 104, 0.5); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; height: 100%; color: #718096; }
-        .cube-container { perspective: 800px; width: 200px; height: 200px; }
-        .cube { width: 200px; height: 200px; position: relative; transform-style: preserve-3d; }
-        .side { position: absolute; width: 100%; height: 100%; border: 1px solid rgba(255, 255, 255, 0.2); }
-        .front { transform: rotateY(0deg) translateZ(100px); background-color: var(--hue-1-transparent); }
-        .right { transform: rotateY(90deg) translateZ(100px); background-color: var(--hue-2-transparent); }
-        .back { transform: rotateY(180deg) translateZ(100px); background-color: var(--hue-3-transparent); }
-        .left { transform: rotateY(-90deg) translateZ(100px); background-color: var(--hue-4-transparent); }
-        .top { transform: rotateX(90deg) translateZ(100px); background-color: var(--hue-5-transparent); }
-        .bottom { transform: rotateX(-90deg) translateZ(100px); background-color: var(--hue-6-transparent); }
-        .loading-container { display: flex; align-items: center; justify-content: center; height: 100vh; font-size: 1.5rem; }
-        @media (min-width: 1024px) { .app-container { padding: 2.5rem; } .main-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .column-left { grid-column: span 2 / span 2; } .column-right { grid-column: span 1 / span 1; } }
+        .targets-list li { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 0.75rem; border-radius: var(--radius-sm); background: var(--bg-base);
+            border: 1px solid var(--border-subtle); font-size: 0.9rem;
+        }
+        
+        .button-icon { 
+            background: none; border: none; color: var(--text-secondary); 
+            cursor: pointer; padding: 0.25rem; display: flex; align-items: center; justify-content: center;
+            border-radius: 4px;
+        }
+        .button-icon:hover { color: var(--danger); background: rgba(239, 68, 68, 0.1); }
+        
+        .chart-container { height: 260px; margin-top: 1rem; }
+        .chart-placeholder { background-color: var(--bg-base); border: 1px dashed var(--border-subtle); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-secondary); font-size: 0.9rem; }
+        
+        .user-menu { position: relative; }
+        .user-icon { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-subtle); color: var(--text-secondary); transition: all 0.2s; }
+        .user-icon:hover { color: var(--text-primary); border-color: var(--border-focus); }
+        .user-dropdown { position: absolute; top: 40px; right: 0; background-color: var(--bg-card); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); overflow: hidden; z-index: 10; min-width: 120px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5); }
+        .user-dropdown button { background: none; border: none; color: var(--text-secondary); padding: 0.75rem 1rem; width: 100%; text-align: left; cursor: pointer; font-size: 0.9rem; }
+        .user-dropdown button:hover { background-color: var(--bg-hover); color: var(--text-primary); }
+        
+        .loading-container { display: flex; align-items: center; justify-content: center; height: 100vh; font-size: 0.9rem; color: var(--text-secondary); background: var(--bg-base); }
+
+        @media (min-width: 1024px) { 
+            .main-grid { grid-template-columns: 2fr 1.2fr; } 
+            .column-left { grid-column: 1; } 
+            .column-right { grid-column: 2; } 
+        }
     `}</style>
 );
 
-// --- Animated Cube Component ---
-const AnimatedCube = () => { /* ... (component remains the same) ... */ const ref = useRef(null); useAnimationFrame((t) => { if (!ref.current) return; const rotate = Math.sin(t / 10000) * 200; const y = (1 + Math.sin(t / 1000)) * -50; ref.current.style.transform = `translateY(${y}px) rotateX(${rotate}deg) rotateY(${rotate}deg)`; }); return ( <div className="cube-container"> <div className="cube" ref={ref}> <div className="side front" /> <div className="side left" /> <div className="side right" /> <div className="side top" /> <div className="side bottom" /> <div className="side back" /> </div> </div> ); };
-
 // --- SVG ICONS ---
-const UserIcon = () => (<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>);
-const TrashIcon = () => ( <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg> );
+const UserIcon = () => (<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>);
+const TrashIcon = () => ( <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg> );
 
 // --- Reusable UI Components ---
 const Card = ({ children, className }) => ( <div className={`card ${className || ''}`}>{children}</div> );
@@ -143,36 +222,116 @@ const Title = ({ children }) => ( <h2 className="title">{children}</h2> );
 // --- PAGE COMPONENTS ---
 
 const DashboardPage = ({ targets, todos, todoInput, setTodoInput, handleAddTodo, toggleTodo, deleteTodo, handleAddTarget, deleteTarget, streak, wastedTime }) => {
-    // ... (DashboardPage component remains the same) ...
-    const totalGoal = 240; const totalProgress = targets.reduce((sum, t) => sum + t.progress, 0);
+    const totalGoal = 240; 
+    const totalProgress = targets.reduce((sum, t) => sum + t.progress, 0);
+    
     return (
         <main className="main-grid">
             <div className="column-left">
                 <Card>
-                    <Title>Today's Summary</Title>
+                    <Title>Today's Overview</Title>
                     <div>
-                        <div className="progress-bar-label"><span>Overall Goal Progress</span><span>{Math.floor(totalProgress / 60)}h {totalProgress % 60}m / {Math.floor(totalGoal / 60)}h {totalGoal % 60}m</span></div>
+                        <div className="progress-bar-label">
+                            <span>Intentional Focus</span>
+                            <span>{Math.floor(totalProgress / 60)}h {totalProgress % 60}m / {Math.floor(totalGoal / 60)}h {totalGoal % 60}m</span>
+                        </div>
                         <div className="progress-bar-bg"><div className="progress-bar-fg" style={{ width: `${(totalProgress / totalGoal) * 100}%` }}></div></div>
                     </div>
                     <div className="summary-divider"></div>
-                    <div className="summary-break-time"><span>Time on Breaks:</span><span className="value">{Math.floor(wastedTime / 60)}h {wastedTime % 60}m</span></div>
+                    <div className="summary-stat danger">
+                        <span className="label">Unconscious / Timepass</span>
+                        <span className="value">{Math.floor(wastedTime / 60)}h {wastedTime % 60}m</span>
+                    </div>
                 </Card>
-                <Card><Title>Custom Target Progress</Title><div className="custom-targets-container">{targets.map(target => (<div key={target.id}><div className="progress-bar-label"><span>{target.name}</span><span>{target.progress}m / {target.goal}m</span></div><div className="progress-bar-bg-small"><div className="progress-bar-fg-small" style={{ width: `${(target.progress / target.goal) * 100}%` }}></div></div></div>))}</div></Card>
-                <Card><Title>Weekly Productivity</Title><div className="chart-container">{Recharts ? (<ResponsiveContainer width="100%" height="100%"><BarChart data={analyticsData}><YAxis stroke="#A0AEC0" /><XAxis dataKey="name" stroke="#A0AEC0" /><Tooltip contentStyle={{ backgroundColor: '#2D3748', border: 'none' }}/><Legend /><Bar dataKey="study" fill="#4299E1" name="Study (mins)" /><Bar dataKey="break" fill="#F56565" name="Break (mins)" /></BarChart></ResponsiveContainer>) : (<div className="chart-placeholder"><p>Chart will be displayed here.</p></div>)}</div></Card>
+                
+                <Card>
+                    <Title>Session Goals</Title>
+                    <div className="custom-targets-container">
+                        {targets.map(target => (
+                            <div key={target.id}>
+                                <div className="progress-bar-label">
+                                    <span>{target.name}</span>
+                                    <span>{Math.floor(target.progress / 60)}h {target.progress % 60}m</span>
+                                </div>
+                                <div className="progress-bar-bg-small">
+                                    <div className="progress-bar-fg-small" style={{ width: `${(target.progress / target.goal) * 100}%` }}></div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </Card>
+
+                <Card>
+                    <Title>Activity Trends</Title>
+                    <div className="chart-container">
+                        {Recharts ? (
+                            <ResponsiveContainer width="100%" height="100%">
+                                <BarChart data={analyticsData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
+                                    <YAxis stroke="#52525b" fontSize={12} tickLine={false} axisLine={false} />
+                                    <XAxis dataKey="name" stroke="#52525b" fontSize={12} tickLine={false} axisLine={false} />
+                                    <Tooltip 
+                                        cursor={{fill: '#1e1e20'}}
+                                        contentStyle={{ backgroundColor: '#121214', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '8px', color: '#ededed', fontSize: '13px' }}
+                                        itemStyle={{ color: '#ededed' }}
+                                    />
+                                    <Bar dataKey="study" fill="#ededed" name="Focus (mins)" radius={[2, 2, 0, 0]} barSize={24} />
+                                    <Bar dataKey="break" fill="#3f3f46" name="Timepass (mins)" radius={[2, 2, 0, 0]} barSize={24} />
+                                </BarChart>
+                            </ResponsiveContainer>
+                        ) : (
+                            <div className="chart-placeholder"><p>Chart library loading...</p></div>
+                        )}
+                    </div>
+                </Card>
             </div>
+            
             <div className="column-right">
                 <Card>
-                    <Title>Focus for Today</Title>
-                    <form onSubmit={handleAddTodo} className="todo-form"><input type="text" value={todoInput} onChange={(e) => setTodoInput(e.target.value)} placeholder="Add a new task..."/><button type="submit">+</button></form>
+                    <Title>Momentum Streak</Title>
+                    <div className="streak-display">
+                        <div className="streak-value">{streak}</div>
+                        <div className="streak-text">Days of conscious focus</div>
+                    </div>
+                </Card>
+
+                <Card>
+                    <Title>Action Items</Title>
+                    <form onSubmit={handleAddTodo} className="todo-form">
+                        <input type="text" value={todoInput} onChange={(e) => setTodoInput(e.target.value)} placeholder="What needs to be done?"/>
+                        <button type="submit">Add</button>
+                    </form>
                     <ul className="todo-list">
-                        {todos.map(todo => (<li key={todo.id} className="todo-list-item"><div className="todo-text-container" onClick={() => toggleTodo(todo.id)}><input type="checkbox" checked={todo.completed} readOnly/><span className={todo.completed ? 'completed' : ''}>{todo.text}</span></div><button onClick={() => deleteTodo(todo.id)} className="button-delete"><TrashIcon/></button></li>))}
+                        {todos.map(todo => (
+                            <li key={todo.id} className="todo-list-item">
+                                <div className="todo-text-container" onClick={() => toggleTodo(todo.id)}>
+                                    <input type="checkbox" checked={todo.completed} readOnly/>
+                                    <span className={todo.completed ? 'completed' : ''}>{todo.text}</span>
+                                </div>
+                                <button onClick={() => deleteTodo(todo.id)} className="button-icon"><TrashIcon/></button>
+                            </li>
+                        ))}
                     </ul>
                 </Card>
+                
                 <Card>
-                    <Title>Current Streak</Title>
-                    <div className="streak-display"><div className="streak-value">🔥 {streak}</div><div className="streak-text">Days</div></div>
+                    <Title>Configure Categories</Title>
+                    <form onSubmit={handleAddTarget} className="manage-targets-form">
+                        <input name="name" type="text" placeholder="Category Name (e.g. Research)" required />
+                        <div className="form-input-group">
+                            <input name="hours" type="number" placeholder="Hours" min="0" />
+                            <input name="minutes" type="number" placeholder="Mins" min="0" max="59" />
+                        </div>
+                        <button type="submit" className="btn-primary">Create Category</button>
+                    </form>
+                    <ul className="targets-list">
+                        {targets.map(target => (
+                            <li key={target.id}>
+                                <span>{target.name} <span style={{color: 'var(--text-secondary)', marginLeft: '8px'}}>{Math.floor(target.goal / 60)}h {target.goal % 60}m</span></span>
+                                <button onClick={() => deleteTarget(target.id)} className="button-icon"><TrashIcon/></button>
+                            </li>
+                        ))}
+                    </ul>
                 </Card>
-                <Card><Title>Manage Targets</Title><form onSubmit={handleAddTarget} className="manage-targets-form"><input name="name" type="text" placeholder="New Target Name" required /><div className="form-input-group"><input name="hours" type="number" placeholder="Hours" /><input name="minutes" type="number" placeholder="Minutes" /></div><button type="submit" className="button-add-target">Add Target</button></form><ul className="targets-list">{targets.map(target => (<li key={target.id}><span>{target.name} - {Math.floor(target.goal / 60)}h {target.goal % 60}m</span><button onClick={() => deleteTarget(target.id)} className="button-delete"><TrashIcon/></button></li>))}</ul></Card>
             </div>
         </main>
     );
@@ -190,7 +349,7 @@ const LoginPage = () => {
             await signInWithEmailAndPassword(auth, email, password);
             navigate('/');
         } catch (err) {
-            setError('Failed to log in. Please check your credentials.');
+            setError('Invalid credentials.');
             console.error(err);
         }
     };
@@ -198,14 +357,14 @@ const LoginPage = () => {
     return (
         <div className="auth-page">
             <Card>
-                <Title>Login</Title>
+                <Title>Sign In to Momentum</Title>
                 <form className="auth-form" onSubmit={handleLogin}>
-                    <input name="email" type="email" placeholder="Email" required />
+                    <input name="email" type="email" placeholder="Email address" required />
                     <input name="password" type="password" placeholder="Password" required />
-                    {error && <p style={{color: 'red'}}>{error}</p>}
-                    <button type="submit">Login</button>
+                    {error && <p style={{color: 'var(--danger)', fontSize: '0.85rem', margin: '0'}}>{error}</p>}
+                    <button type="submit" className="btn-primary">Sign In</button>
                 </form>
-                <p className="auth-switch">Don't have an account? <Link to="/register">Register</Link></p>
+                <p className="auth-switch">New here? <Link to="/register">Create an account</Link></p>
             </Card>
         </div>
     );
@@ -229,7 +388,7 @@ const RegisterPage = () => {
             await createUserWithEmailAndPassword(auth, email, password);
             navigate('/');
         } catch (err) {
-            setError('Failed to create an account. The email may already be in use.');
+            setError('Failed to create account. Email may be in use.');
             console.error(err);
         }
     };
@@ -237,15 +396,15 @@ const RegisterPage = () => {
     return (
         <div className="auth-page">
             <Card>
-                <Title>Create Account</Title>
+                <Title>Create an Account</Title>
                 <form className="auth-form" onSubmit={handleRegister}>
-                    <input name="email" type="email" placeholder="Email" required />
+                    <input name="email" type="email" placeholder="Email address" required />
                     <input name="password" type="password" placeholder="Password" required />
-                    <input name="confirmPassword" type="password" placeholder="Confirm Password" required />
-                    {error && <p style={{color: 'red'}}>{error}</p>}
-                    <button type="submit">Register</button>
+                    <input name="confirmPassword" type="password" placeholder="Confirm password" required />
+                    {error && <p style={{color: 'var(--danger)', fontSize: '0.85rem', margin: '0'}}>{error}</p>}
+                    <button type="submit" className="btn-primary">Register</button>
                 </form>
-                <p className="auth-switch">Already have an account? <Link to="/login">Login</Link></p>
+                <p className="auth-switch">Already have an account? <Link to="/login">Sign in</Link></p>
             </Card>
         </div>
     );
@@ -260,7 +419,6 @@ const Header = ({ user }) => {
         try {
             await signOut(auth);
             setDropdownOpen(false);
-            // The onAuthStateChanged listener will handle navigation
         } catch (error) {
             console.error("Failed to log out:", error);
         }
@@ -270,12 +428,18 @@ const Header = ({ user }) => {
 
     return (
         <header className="app-header">
-            <div className="header-title-container"><h1 className="header-title"><span className="header-emoji">🚀</span> Momentum</h1></div>
+            <div className="header-title-container">
+                <h1 className="header-title">
+                    <span className="header-emoji">⚡</span> Momentum
+                </h1>
+            </div>
             <div className="user-menu">
-                <div className="user-icon" onClick={() => setDropdownOpen(!dropdownOpen)}><UserIcon /></div>
+                <div className="user-icon" onClick={() => setDropdownOpen(!dropdownOpen)}>
+                    <UserIcon />
+                </div>
                 {dropdownOpen && (
                     <div className="user-dropdown">
-                        {user ? (<button onClick={handleLogout}>Logout</button>) : (<button onClick={handleLogin}>Login</button>)}
+                        {user ? (<button onClick={handleLogout}>Sign Out</button>) : (<button onClick={handleLogin}>Sign In</button>)}
                     </div>
                 )}
             </div>
@@ -286,7 +450,7 @@ const Header = ({ user }) => {
 const Layout = ({ user }) => (
     <>
         <GlobalStyles />
-        <div className="background-cube-wrapper"><AnimatedCube /></div>
+        <div className="ambient-background"></div>
         <div className="app-container">
             <Header user={user} />
             <Outlet />
@@ -295,45 +459,40 @@ const Layout = ({ user }) => (
 );
 
 const ProtectedRoute = ({ user, children }) => {
-    if (user === null) { // only redirect if auth state is resolved and there's no user
+    if (user === null) { 
         return <Navigate to="/login" replace />;
     }
     return children;
 };
 
-
-// --- Main App Component (with Router & Firebase Auth) ---
+// --- Main App Component ---
 export default function App() {
-    const [user, setUser] = useState(undefined); // undefined: loading, null: not logged in, object: logged in
+    const [user, setUser] = useState(undefined); 
     
-    // Listen to Firebase auth state changes
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             setUser(currentUser);
         });
-        return () => unsubscribe(); // Cleanup subscription on unmount
+        return () => unsubscribe(); 
     }, []);
 
-    // All application state is managed here
     const [targets, setTargets] = useState(initialTargets);
     const [todos, setTodos] = useState(initialTodos);
     const [todoInput, setTodoInput] = useState('');
     const [streak, setStreak] = useState(5);
     const [wastedTime, setWastedTime] = useState(75);
 
-    // Event Handlers
     const handleAddTodo = (e) => { e.preventDefault(); if (todoInput.trim() === '') return; setTodos([...todos, { id: Date.now(), text: todoInput, completed: false }]); setTodoInput(''); };
     const toggleTodo = (id) => { setTodos(todos.map(todo => todo.id === id ? { ...todo, completed: !todo.completed } : todo)); };
     const deleteTodo = (id) => { setTodos(todos.filter(todo => todo.id !== id)); };
     const handleAddTarget = (e) => { e.preventDefault(); const name = e.target.elements.name.value; const hours = parseInt(e.target.elements.hours.value) || 0; const minutes = parseInt(e.target.elements.minutes.value) || 0; const goalTime = (hours * 60) + minutes; if (name && goalTime > 0) { setTargets([...targets, { id: Date.now(), name, goal: goalTime, progress: 0 }]); e.target.reset(); } };
     const deleteTarget = (id) => { setTargets(targets.filter(target => target.id !== id)); };
     
-    // Display a loading indicator while Firebase checks auth state
     if (user === undefined) {
         return (
             <>
                 <GlobalStyles />
-                <div className="loading-container">Loading...</div>
+                <div className="loading-container">Authenticating...</div>
             </>
         );
     }
@@ -347,17 +506,11 @@ export default function App() {
                         element={
                             <ProtectedRoute user={user}>
                                 <DashboardPage 
-                                    targets={targets}
-                                    todos={todos}
-                                    todoInput={todoInput}
-                                    setTodoInput={setTodoInput}
-                                    handleAddTodo={handleAddTodo}
-                                    toggleTodo={toggleTodo}
-                                    deleteTodo={deleteTodo}
-                                    handleAddTarget={handleAddTarget}
-                                    deleteTarget={deleteTarget}
-                                    streak={streak}
-                                    wastedTime={wastedTime}
+                                    targets={targets} todos={todos} todoInput={todoInput}
+                                    setTodoInput={setTodoInput} handleAddTodo={handleAddTodo}
+                                    toggleTodo={toggleTodo} deleteTodo={deleteTodo}
+                                    handleAddTarget={handleAddTarget} deleteTarget={deleteTarget}
+                                    streak={streak} wastedTime={wastedTime}
                                 />
                             </ProtectedRoute>
                         } 
@@ -369,4 +522,3 @@ export default function App() {
         </BrowserRouter>
     );
 }
-
